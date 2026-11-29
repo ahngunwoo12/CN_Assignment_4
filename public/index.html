@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1119">
+  <meta name="description" content="Move, observe, and compare TCP and UDP in a live network experiment.">
+  <title>Packet Lab — TCP &amp; UDP Network Playground</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Packet Lab home" data-i18n-aria-label="brand.home">
+        <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>packet<span class="brand-light">lab</span><span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-caption" data-i18n="brand.caption">Networking, made visible</div>
+      <div class="topbar-actions">
+        <div class="language-switch" role="group" aria-label="Interface language" data-i18n-aria-label="language.label">
+          <button type="button" data-language="en" lang="en" aria-label="Use English" data-i18n-aria-label="language.english" aria-pressed="true" class="selected">EN</button>
+          <button type="button" data-language="ko" lang="ko" aria-label="Use Korean" data-i18n-aria-label="language.korean" aria-pressed="false">한국어</button>
+        </div>
+        <div class="connection-badge" id="connectionBadge"><span class="status-dot"></span><span id="connectionText" data-i18n="status.connecting">Connecting to server</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-heading" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow" data-i18n="hero.eyebrow">THE NETWORK PLAYGROUND</p>
+          <h1 id="pageTitle"><span class="title-primary" data-i18n="hero.title">Same motion,</span> <span data-i18n="hero.titleAccent">different arrival.</span></h1>
+          <p class="page-subtitle" data-i18n="hero.subtitle">Send the same coordinates over TCP and UDP. See how they arrive.</p>
+        </div>
+        <div class="heading-meta"><span class="mode-tag" id="modeTag" data-i18n="status.waiting">Waiting</span><span id="elapsedTime" class="elapsed" role="timer">00:00</span></div>
+      </section>
+
+      <div class="workspace">
+        <div class="experiment-column">
+          <section class="stage-section panel" aria-label="Live movement comparison" data-i18n-aria-label="stage.region">
+            <div class="section-toolbar">
+              <div class="section-label"><span class="live-mark" aria-hidden="true"></span><span data-i18n="stage.live">Live comparison</span><span class="subtle" id="sendRate" data-i18n="stage.sameInput">One input · two transports</span></div>
+              <div class="toolbar-actions">
+                <button type="button" class="icon-button" id="resetButton" title="Reset the experiment" aria-label="Reset the experiment" data-i18n-title="control.resetAria" data-i18n-aria-label="control.resetAria"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7"/></svg><span data-i18n="control.reset">Reset</span></button>
+                <button type="button" class="play-button" id="playButton" aria-label="Pause new coordinate updates" data-i18n-aria-label="control.pauseAria" disabled><span id="playIcon" aria-hidden="true">Ⅱ</span><span id="playText" data-i18n="control.pause">Pause</span></button>
+              </div>
+            </div>
+
+            <div class="stages">
+              <article class="stage-card source-card">
+                <div class="stage-title"><div><span class="stage-symbol source-symbol" aria-hidden="true">◎</span><h2 data-i18n="stage.input">Input</h2></div><span class="protocol-tag source-tag" data-i18n="stage.sourceTag">SOURCE</span></div>
+                <p class="stage-description" data-i18n="stage.sourceDescription">Where movement begins</p>
+                <div class="canvas-wrap" id="inputArea"><canvas id="sourceCanvas" tabindex="0" aria-label="Source character. Drag or use the arrow keys to move. Manual input turns off auto movement." data-i18n-aria-label="stage.sourceAria"></canvas><div class="input-hint" id="inputHint"><span aria-hidden="true">✥</span><span data-i18n="stage.manualHint">Drag · arrow keys to move</span></div></div>
+                <div class="stage-footer"><span id="inputMode" data-i18n="stage.auto">Auto path playing</span><span class="mono" id="sourceSequence">#00000</span></div>
+              </article>
+              <article class="stage-card tcp-card">
+                <div class="stage-title"><div><span class="stage-symbol tcp-symbol" aria-hidden="true">⌁</span><h2>TCP</h2></div><span class="protocol-tag tcp-tag" data-i18n="stage.reliableTag">RELIABLE</span></div>
+                <p class="stage-description" data-i18n="stage.tcpDescription">Ordered, reliable delivery</p>
+                <div class="canvas-wrap"><canvas id="tcpCanvas" aria-label="Character position received over TCP" data-i18n-aria-label="stage.tcpAria"></canvas><div class="packet-wait" id="tcpWaiting" data-i18n="stage.firstPacket">Waiting for the first update</div></div>
+                <div class="stage-footer"><span><i class="legend-dot tcp-dot"></i><span data-i18n="stage.receivedPosition">Received position</span></span><span class="mono" id="tcpSequence">#00000</span></div>
+              </article>
+              <article class="stage-card udp-card">
+                <div class="stage-title"><div><span class="stage-symbol udp-symbol" aria-hidden="true">ϟ</span><h2>UDP</h2></div><span class="protocol-tag udp-tag" data-i18n="stage.datagramTag">DATAGRAM</span></div>
+                <p class="stage-description" data-i18n="stage.udpDescription">Each arriving update</p>
+                <div class="canvas-wrap"><canvas id="udpCanvas" aria-label="Character position received over UDP" data-i18n-aria-label="stage.udpAria"></canvas><div class="packet-wait" id="udpWaiting" data-i18n="stage.firstPacket">Waiting for the first update</div></div>
+                <div class="stage-footer"><span><i class="legend-dot udp-dot"></i><span data-i18n="stage.receivedPosition">Received position</span></span><span class="mono" id="udpSequence">#00000</span></div>
+              </article>
+            </div>
+            <div class="stage-note"><span class="ghost-key" aria-hidden="true"></span><span data-i18n="stage.ghostNote">The dashed circle marks the current source position. Compare it with each received character.</span></div>
+          </section>
+
+          <section class="metric-grid" aria-label="TCP and UDP receive statistics" data-i18n-aria-label="metric.region">
+            <article class="metric-card tcp-metric">
+              <div class="metric-heading"><span><i class="legend-dot tcp-dot"></i><span data-i18n="metric.tcpStatus">TCP status</span></span><span class="metric-connection" id="tcpConnection" data-i18n="status.waiting">Waiting</span></div>
+              <div class="main-metric"><strong id="tcpAge">—</strong><span>ms</span><span class="metric-label" data-i18n="metric.age">Current data age</span></div>
+              <div class="minor-metrics"><div><span data-i18n="metric.receivedSent">Received / sent</span><strong id="tcpReceived">— / —</strong></div><div><span id="tcpMissingLabel" data-i18n="metric.sequenceGaps">Observed seq. gaps</span><strong id="tcpMissing">—</strong></div><div><span data-i18n="metric.queued">Pending updates</span><strong id="tcpQueue">—</strong></div></div>
+            </article>
+            <article class="metric-card udp-metric">
+              <div class="metric-heading"><span><i class="legend-dot udp-dot"></i><span data-i18n="metric.udpStatus">UDP status</span></span><span class="metric-connection" id="udpConnection" data-i18n="status.waiting">Waiting</span></div>
+              <div class="main-metric"><strong id="udpAge">—</strong><span>ms</span><span class="metric-label" data-i18n="metric.age">Current data age</span></div>
+              <div class="minor-metrics"><div><span data-i18n="metric.receivedSent">Received / sent</span><strong id="udpReceived">— / —</strong></div><div><span id="udpMissingLabel" data-i18n="metric.sequenceGaps">Observed seq. gaps</span><strong id="udpMissing">—</strong></div><div><span data-i18n="metric.receivedData">Received data</span><strong id="udpBytes">—</strong></div></div>
+            </article>
+          </section>
+
+          <section class="chart-panel panel" aria-labelledby="chartTitle">
+            <div class="section-toolbar"><div><h2 class="section-heading" id="chartTitle" data-i18n="chart.title">How far behind is the movement?</h2><p class="chart-caption" data-i18n="chart.caption">Time since the last received coordinate was created · lower is fresher</p></div><div class="chart-legend"><span><i class="legend-dot tcp-dot"></i>TCP</span><span><i class="legend-dot udp-dot"></i>UDP</span></div></div>
+            <div class="chart-wrap"><canvas id="historyCanvas" aria-label="TCP and UDP data age over time" data-i18n-aria-label="chart.aria"></canvas><span class="chart-unit">ms</span></div>
+            <div class="chart-bottom"><span data-i18n="chart.earlier">Earlier</span><span id="chartWindow" data-i18n="chart.recent">Recent history</span><span data-i18n="chart.now">Now</span></div>
+          </section>
+
+          <section class="insight-panel" aria-live="polite"><span class="insight-icon" aria-hidden="true">✦</span><div><strong id="insightTitle" data-i18n="insight.initialTitle">Start with the “Slow receiver” experiment.</strong><p id="insightText" data-i18n="insight.initialText">Watch how movement and data age change when the receivers process updates more slowly.</p></div></section>
+        </div>
+
+        <aside class="control-column" aria-label="Experiment settings" data-i18n-aria-label="control.region">
+          <section class="control-panel panel">
+            <div class="control-title"><h2 data-i18n="control.title">Experiment controls</h2><span class="small-kicker" data-i18n="control.kicker">YOUR LAB</span></div>
+            <fieldset class="mode-fieldset"><legend data-i18n="control.mode">Run mode</legend><div class="mode-switch"><button type="button" data-mode="socket" class="selected" aria-pressed="true" data-i18n="control.realSockets">Real sockets</button><button type="button" data-mode="model" aria-pressed="false" data-i18n="control.model">Network model</button></div></fieldset>
+            <p class="mode-description" id="modeDescription" data-i18n="control.socketDescription">Real local TCP and UDP sockets. Slow down the receiving apps to create a processing bottleneck.</p>
+            <div class="control-divider"></div>
+            <div class="preset-heading"><span data-i18n="control.presets">Quick experiments</span><span class="subtle" data-i18n="control.restartHint">Starts a fresh run</span></div>
+            <div class="preset-buttons">
+              <button type="button" data-preset="normal"><span class="preset-icon" aria-hidden="true">◉</span><span><strong data-i18n="control.presetNormal">Healthy link</strong><small data-i18n="control.presetNormalHint">Fast receiver processing</small></span><span class="preset-check" aria-hidden="true">✓</span></button>
+              <button type="button" data-preset="bottleneck"><span class="preset-icon" aria-hidden="true">≋</span><span><strong data-i18n="control.presetBottleneck">Slow receiver</strong><small data-i18n="control.presetBottleneckHint">Compare receiver bottlenecks</small></span><span class="preset-check" aria-hidden="true">✓</span></button>
+              <button type="button" data-preset="loss"><span class="preset-icon" aria-hidden="true">⋮</span><span><strong data-i18n="control.presetLoss">Loss experiment</strong><small data-i18n="control.presetLossHint">Educational network model</small></span><span class="preset-check" aria-hidden="true">✓</span></button>
+            </div>
+            <div class="control-divider"></div>
+            <div class="slider-control"><label for="delaySlider" id="delayLabel" data-i18n="control.receiverInterval">Receiver interval</label><output for="delaySlider" id="delayValue">0 <span>ms</span></output><input type="range" id="delaySlider" min="0" max="250" step="5" value="0"><div class="range-extents"><span>0 ms</span><span>250 ms</span></div></div>
+            <div class="slider-control model-control" id="jitterControl"><label for="jitterSlider"><span data-i18n="control.jitter">Delay variation</span><span class="model-label" data-i18n="control.modelLabel">MODEL</span></label><output for="jitterSlider" id="jitterValue">0 <span>ms</span></output><input type="range" id="jitterSlider" min="0" max="150" step="5" value="0" disabled><div class="range-extents"><span>0 ms</span><span>150 ms</span></div></div>
+            <div class="slider-control model-control" id="lossControl"><label for="lossSlider"><span data-i18n="control.loss">Packet loss probability</span><span class="model-label" data-i18n="control.modelLabel">MODEL</span></label><output for="lossSlider" id="lossValue">0 <span>%</span></output><input type="range" id="lossSlider" min="0" max="40" step="1" value="0" disabled><div class="range-extents"><span>0%</span><span>40%</span></div></div>
+            <p class="control-footnote" id="controlFootnote" data-i18n="control.socketFootnote">In real-socket mode, UDP sequence gaps can appear when the receive buffer overflows. This mode does not inject IP packet loss or measure TCP retransmissions.</p>
+            <div class="control-divider"></div>
+            <label class="auto-control" for="autoToggle"><span><strong data-i18n="control.auto">Auto movement</strong><small data-i18n="control.autoHint">Turn off to take control</small></span><span class="switch"><input type="checkbox" id="autoToggle" checked><span class="switch-track"></span></span></label>
+            <button type="button" class="export-button" id="exportButton"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5"/></svg><span data-i18n="control.export">Save results as CSV</span></button>
+          </section>
+
+          <section class="event-panel panel" aria-labelledby="eventTitle"><div class="event-heading"><h2 id="eventTitle" data-i18n="event.title">Packet log</h2><span id="eventCount" class="mono">0 EVENTS</span></div><div id="eventList" class="event-list"><p class="empty-log" data-i18n="event.empty">Events will appear when communication starts.</p></div></section>
+        </aside>
+      </div>
+
+      <section class="explanation-grid" aria-label="How to interpret the experiment" data-i18n-aria-label="explain.region">
+        <article><span class="explanation-kicker tcp-text" data-i18n="explain.tcpKicker">TCP / ORDER &amp; RELIABILITY</span><h2 data-i18n="explain.tcpTitle">In order, even if it takes time.</h2><p data-i18n="explain.tcpText">TCP delivers a byte stream in order within a connection. When receivers slow down, flow control and sender queues can leave older movement waiting.</p></article>
+        <article><span class="explanation-kicker udp-text" data-i18n="explain.udpKicker">UDP / INDEPENDENT DATAGRAMS</span><h2 data-i18n="explain.udpTitle">Individual updates can go missing.</h2><p data-i18n="explain.udpText">UDP does not guarantee delivery or order. A full receive buffer can drop coordinates. Applications must add their own recovery if they need it.</p></article>
+        <article><span class="explanation-kicker" data-i18n="explain.readKicker">HOW TO READ</span><h2 data-i18n="explain.readTitle">Look at the conditions, not a speed claim.</h2><p data-i18n="explain.readText">UDP is not always faster. Compare healthy and bottlenecked receivers, and consider gaps together with data age. Keep the two run modes separate.</p></article>
+      </section>
+    </main>
+    <footer class="page-footer"><span>packetlab. <span class="subtle" data-i18n="footer.tagline">Send a little. Understand a lot.</span></span><span id="socketDetails" data-i18n="footer.local">LOCAL NETWORK EXPERIMENT</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

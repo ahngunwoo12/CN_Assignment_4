@@ -1,0 +1,12 @@
+{
+  "name": "packet-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Actual TCP/UDP socket comparison and a separately labeled educational network model.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

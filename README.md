@@ -6,6 +6,8 @@ An interactive comparison of **real TCP and UDP sockets** when a receiver proces
 
 The interface opens in English; use the **EN / 한국어** language control for Korean. [Original Korean documentation](docs/README.ko.md).
 
+**Downloads:** [Windows x64 portable ZIP — Node.js included](https://github.com/ahngunwoo12/CN_Assignment_4/releases/download/v1.0.0/packet-lab-windows-x64.zip) · [English screenshots ZIP](https://github.com/ahngunwoo12/CN_Assignment_4/releases/download/v1.0.0/CN_Assignment_4-screenshots.zip).
+
 ## Run from source
 
 Requirements: **Node.js 20 or later** and a modern web browser. The app uses only Node.js built-in modules: **no npm install, external account, or internet connection is required** once the source and Node.js are available.
@@ -24,7 +26,7 @@ The optional classroom launcher chooses an available port and opens the browser:
 node classroom.mjs
 ```
 
-On Windows, `start.cmd` provides the same convenient launch. Keep its console open during the demo. The portable Windows package, if supplied as a release download, includes Node.js: extract the entire ZIP and double-click `START.cmd`. That package targets **Windows 10/11 x64** and needs no separate Node.js installation.
+On Windows, `start.cmd` provides the same convenient launch. Keep its console open during the demo. The [portable Windows package](https://github.com/ahngunwoo12/CN_Assignment_4/releases/tag/v1.0.0) includes Node.js: extract the entire ZIP and double-click `start.cmd`. That package targets **Windows 10/11 x64** and needs no separate Node.js installation.
 
 The source uses cross-platform Node.js APIs; testing to date has been on Windows. macOS and Linux have not been independently verified. Open the server URL rather than opening `public/index.html` directly. Static hosting such as GitHub Pages cannot run this socket backend.
 

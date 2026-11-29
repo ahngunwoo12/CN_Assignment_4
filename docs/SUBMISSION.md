@@ -5,6 +5,8 @@ The professor's notice requests a **GitHub repository link and screenshots of th
 ## What to submit
 
 - Repository: https://github.com/ahngunwoo12/CN_Assignment_4
+- Screenshot download: https://github.com/ahngunwoo12/CN_Assignment_4/releases/download/v1.0.0/CN_Assignment_4-screenshots.zip
+- Optional Windows portable build: https://github.com/ahngunwoo12/CN_Assignment_4/releases/download/v1.0.0/packet-lab-windows-x64.zip
 - The requested screenshots, attached through the course's submission interface. They are also included in this repository for convenient review:
   - [Healthy link — actual sockets](screenshots/01-normal-en.jpg).
   - [Slow receiver — actual sockets](screenshots/02-bottleneck-en.jpg).
